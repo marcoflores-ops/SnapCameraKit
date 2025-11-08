@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snap Camera Kit Demo</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: white;
+      font-family: sans-serif;
+    }
+    video {
+      width: 80vw;
+      max-width: 600px;
+      border-radius: 16px;
+      background: #222;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #fffc00;
+      cursor: pointer;
+    }
+  </style>
+
+  <script type="module">
+    import { bootstrapCameraKit } from "./camera-kit.js";
+
+    const apiToken = "eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1MyU0hNQUNQcm9kIiwidHlwIjoiSldUIn0.eyJhdWQiOiJjYW52YXMtY2FudmFzYXBpIiwiaXNzIjoiY2FudmFzLXMyc3Rva2VuIiwibmJmIjoxNzYyMTk1Njk4LCJzdWIiOiIyNGJmNzU0OS0yMzMzLTQ5M2EtOTJkNC1kNjk1ZmRiMDk2NmF-U1RBR0lOR35mZjI0NjBkOS01NmY1LTQxYmEtYmY4Zi1hMWQxNmY3ZWY0M2MifQ.bTr2s_mreF8_OE0WDG1WGxvqR7jxNU-1f-WO88Ub8hg";
+    const lensGroupId = "1af191c9-7c66-40b8-a75c-06c43b8a42b2";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const playButton = document.getElementById("playButton");
+      const videoElement = document.getElementById("camera");
+
+      playButton.addEventListener("click", async () => {
+        try {
+          console.log("🚀 Iniciando Camera Kit...");
+
+          const cameraKit = await bootstrapCameraKit({ apiToken });
+          const session = await cameraKit.createSession({ liveRenderTarget: videoElement });
+
+          const lensGroups = await cameraKit.lensRepository.loadLensGroups([lensGroupId]);
+          const firstLens = lensGroups[0].lenses[0];
+          console.log("📸 Aplicando Lens:", firstLens.name);
+
+          await session.applyLens(firstLens);
+          await session.play();
+
+          playButton.style.display = "none";
+        } catch (error) {
+          console.error("❌ Error al iniciar Camera Kit:", error);
+          alert("Error al iniciar la cámara. Revisa la consola para más detalles.");
+        }
+      });
+    });
+  </script>
+</head>
+
+<body>
+  <h2>Camera Kit Test</h2>
+  <video id="camera" autoplay playsinline></video>
+  <button id="playButton">Iniciar Cámara</button>
+</body>
+</html>
